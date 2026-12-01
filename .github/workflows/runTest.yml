@@ -92,19 +92,10 @@ jobs:
       matrix:
         node: ${{ fromJson(needs.get-node-versions.outputs.lts) }}
         # Every graphql major in the peer range, plus its lowest supported version.
-        graphql: ["14.4.0", "14", "15", "16", "17"]
-        # @graphql-tools/schema 11 (used by the tests) needs graphql 16+, so older
-        # versions use 10. GraphQL Yoga 6 and Apollo Server 5 need graphql 16+,
-        # so the server tests only run there.
+        graphql: ["16.4.0", "16", "17"]
+        # Apollo Server 5 needs graphql 16.11+, so the server tests skip 16.4.0.
         include:
-          - graphql: "14.4.0"
-            test-deps: "@graphql-tools/schema@10"
-            test-args: "--exclude tests/servers.test.ts"
-          - graphql: "14"
-            test-deps: "@graphql-tools/schema@10"
-            test-args: "--exclude tests/servers.test.ts"
-          - graphql: "15"
-            test-deps: "@graphql-tools/schema@10"
+          - graphql: "16.4.0"
             test-args: "--exclude tests/servers.test.ts"
     steps:
       - name: Checkout code
@@ -126,7 +117,7 @@ jobs:
 
       - name: Use graphql ${{ matrix.graphql }}
         if: matrix.graphql != '17'
-        run: pnpm add -D graphql@${{ matrix.graphql }} ${{ matrix.test-deps }}
+        run: pnpm add -D graphql@${{ matrix.graphql }}
 
       - name: Test Code
         run: pnpm test ${{ matrix.test-args }}

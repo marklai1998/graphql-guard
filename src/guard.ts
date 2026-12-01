@@ -1,7 +1,6 @@
-import type { GraphQLSchema } from 'graphql';
+import { GraphQLError, type GraphQLSchema } from 'graphql';
 import { defaultFallbackError } from './constants/index.js';
 import { allow } from './constructors.js';
-import { createGuardError } from './errors.js';
 import { applyRulesToSchema } from './generator.js';
 import type { Options, Rules } from './types/index.js';
 import { validateRuleTree } from './validation.js';
@@ -20,7 +19,9 @@ export const guard = (
     // `null` is kept: it resolves denied fields to null instead of an error.
     fallbackError:
       typeof options.fallbackError === 'string'
-        ? createGuardError(options.fallbackError, 'FORBIDDEN')
+        ? new GraphQLError(options.fallbackError, {
+            extensions: { code: 'FORBIDDEN' },
+          })
         : options.fallbackError === undefined
           ? defaultFallbackError
           : options.fallbackError,
