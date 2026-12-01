@@ -1,6 +1,5 @@
-import { createGuardError } from '../errors.js';
+import { GraphQLError } from 'graphql';
 
-export const defaultFallbackError = createGuardError(
-  'Not Authorised!',
-  'FORBIDDEN',
-);
+export const defaultFallbackError = new GraphQLError('Not Authorised!', {
+  extensions: { code: 'FORBIDDEN' },
+});

@@ -1,5 +1,6 @@
+import { GraphQLError } from 'graphql';
 import { anonymousRuleCounterKey } from './constants/index.js';
-import { createGuardError, ValidationError } from './errors.js';
+import { ValidationError } from './errors.js';
 import {
   RuleAnd,
   RuleChain,
@@ -84,7 +85,10 @@ export const or = (...rules: GuardRule[]): LogicRule => {
 
 export const not = (rule: GuardRule, error?: string | Error): LogicRule => {
   if (typeof error === 'string') {
-    return new RuleNot(rule, createGuardError(error, 'FORBIDDEN'));
+    return new RuleNot(
+      rule,
+      new GraphQLError(error, { extensions: { code: 'FORBIDDEN' } }),
+    );
   }
   return new RuleNot(rule, error);
 };

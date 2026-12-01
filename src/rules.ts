@@ -1,4 +1,4 @@
-import type { GraphQLResolveInfo } from 'graphql';
+import { GraphQLError, type GraphQLResolveInfo } from 'graphql';
 import hash from 'object-hash';
 import { getRuleCache } from './cache.js';
 import {
@@ -10,7 +10,6 @@ import {
   resolveMaybeSync,
   ruleBrand,
 } from './constants/index.js';
-import { createGuardError } from './errors.js';
 import type {
   CacheConstructorOptions,
   GuardContext,
@@ -66,7 +65,7 @@ const normalizeResult = (res: string | boolean | Error): RuleResult => {
   if (res instanceof Error) {
     return res;
   } else if (typeof res === 'string' && res !== '') {
-    return createGuardError(res, 'FORBIDDEN');
+    return new GraphQLError(res, { extensions: { code: 'FORBIDDEN' } });
   } else if (res === true) {
     return true;
   } else {
