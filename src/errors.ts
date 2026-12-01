@@ -1,39 +1,8 @@
-import { GraphQLError, versionInfo } from 'graphql';
+import { GraphQLError } from 'graphql';
 
-// graphql 17 only accepts the options object. graphql 14 to 16 need the
-// positional arguments: early 16.x and older ignore the options object.
-const supportsOptionsObject = versionInfo.major >= 17;
-
-// graphql 17's typings drop the positional signature, so describe it here to
-// keep the legacy branch compiling against any installed graphql version.
-type LegacyGraphQLErrorConstructor = new (
-  message: string,
-  nodes?: unknown,
-  source?: unknown,
-  positions?: unknown,
-  path?: unknown,
-  originalError?: unknown,
-  extensions?: Record<string, unknown>,
-) => GraphQLError;
-
-const LegacyGraphQLError =
-  GraphQLError as unknown as LegacyGraphQLErrorConstructor;
-
-export const createGuardError = (
-  message: string,
-  code: string,
-): GraphQLError =>
-  supportsOptionsObject
-    ? new GraphQLError(message, { extensions: { code } })
-    : new LegacyGraphQLError(
-        message,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        { code },
-      );
+// Every supported graphql version (16.4+, 17) accepts the options object.
+export const createGuardError = (message: string, code: string): GraphQLError =>
+  new GraphQLError(message, { extensions: { code } });
 
 /**
  * Thrown by `guard` when the rule tree or its options are invalid, for example
