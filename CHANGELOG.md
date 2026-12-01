@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/marklai1998/graphql-guard/compare/v1.0.2...v2.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* graphql 16.4+ or 17 and Node.js 22.18+ are now required. @graphql-tools/utils 13 needs Node.js 22.18+ and imports getArgumentValues from the graphql root, which graphql only exports from 16.4.0.
+
+### Features
+
+* upgrade @graphql-tools/utils to v13 ([32cfcca](https://github.com/marklai1998/graphql-guard/commit/32cfcca9f3147b111a4ae0c2133c9d3d0ca7c8f9))
+
 ## [1.0.2](https://github.com/marklai1998/graphql-guard/compare/v1.0.1...v1.0.2) (2026-11-20)
 
 
