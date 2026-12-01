@@ -38,6 +38,7 @@ Contents:
 
 - Node.js 22.18 or above. Node.js 20 and earlier 22.x releases are no longer supported
 - `graphql` 16.4 or above, or 17. Support for `graphql` 0.11 to 0.13, 14, 15 and 16.0 to 16.3 is removed
+- On older versions, use GraphQL Guard 1.x (`npm i graphql-guard@1`). It supports Node.js 20.19+ or 22.12+ and `graphql` 14.4 or above, 15, 16 or 17
 - `graphql-middleware` is no longer needed. Remove it unless you use it for other middleware
 
 ## API Changes
