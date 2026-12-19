@@ -58,7 +58,7 @@
     "node": ">=22.18.0"
   },
   "devDependencies": {
-    "@apollo/server": "5.5.4",
+    "@apollo/server": "6.0.0",
     "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "21.2.4",
     "@graphql-tools/schema": "11.0.10",
