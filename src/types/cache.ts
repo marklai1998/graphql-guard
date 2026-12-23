@@ -3,10 +3,7 @@ import type { GuardContext } from './context.js';
 import type { RuleResult } from './rule.js';
 
 export type Cache<TContext = GuardContext, TArgs = any, TParent = any> =
-  | 'strict'
-  | 'contextual'
-  | 'no_cache'
-  | CacheKeyFn<TContext, TArgs, TParent>;
+  'strict' | 'contextual' | 'no_cache' | CacheKeyFn<TContext, TArgs, TParent>;
 
 export type CacheKeyFn<TContext = GuardContext, TArgs = any, TParent = any> = (
   parent: TParent,
