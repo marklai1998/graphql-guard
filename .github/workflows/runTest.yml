@@ -93,10 +93,6 @@ jobs:
         node: ${{ fromJson(needs.get-node-versions.outputs.lts) }}
         # Every graphql major in the peer range, plus its lowest supported version.
         graphql: ["16.4.0", "16", "17"]
-        # Apollo Server 5 needs graphql 16.11+, so the server tests skip 16.4.0.
-        include:
-          - graphql: "16.4.0"
-            test-args: "--exclude tests/servers.test.ts"
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -120,7 +116,7 @@ jobs:
         run: pnpm add -D graphql@${{ matrix.graphql }}
 
       - name: Test Code
-        run: pnpm test ${{ matrix.test-args }}
+        run: pnpm test
 
   # Waits for every matrix job, so branch rules can require this one check
   # instead of each node/graphql combination.
