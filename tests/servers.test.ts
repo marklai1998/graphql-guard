@@ -1,6 +1,9 @@
-import { ApolloServer } from '@apollo/server';
 import { makeExecutableSchema } from '@graphql-tools/schema';
-import { GraphQLError, type GraphQLSchema } from 'graphql';
+import {
+  GraphQLError,
+  type GraphQLSchema,
+  version as graphqlVersion,
+} from 'graphql';
 import { createYoga } from 'graphql-yoga';
 
 import { allow, and, deny, or, rule } from '../src/index.js';
@@ -114,17 +117,27 @@ type Result = {
   }[];
 };
 
-type Execute = (
-  query: string,
-  options?: { as?: keyof typeof users; variables?: Record<string, unknown> },
-) => Promise<Result>;
+type ExecuteOptions = {
+  as?: keyof typeof users;
+  variables?: Record<string, unknown>;
+};
 
-const servers: {
+type Execute = (query: string, options?: ExecuteOptions) => Promise<Result>;
+
+type Server = {
   name: string;
   create: (schema: GraphQLSchema) => Execute;
   // What the client sees when a resolver throws, after the server's own error handling
   resolverErrorMessage: string;
-}[] = [
+};
+
+// Apollo Server 6 only supports GraphQL 17, while graphql-guard also supports 16.
+const apolloServerModule =
+  Number.parseInt(graphqlVersion, 10) >= 17
+    ? await import('@apollo/server')
+    : undefined;
+
+const servers: Server[] = [
   {
     name: 'GraphQL Yoga',
     resolverErrorMessage: 'Unexpected error.',
@@ -149,24 +162,33 @@ const servers: {
       };
     },
   },
-  {
-    name: 'Apollo Server',
-    resolverErrorMessage: 'database password leaked',
-    create: (schema) => {
-      const server = new ApolloServer<Context>({ schema });
-      return async (query, { as, variables } = {}) => {
-        const response = await server.executeOperation(
-          { query, variables },
-          { contextValue: contextFromHeader(as ?? null) },
-        );
-        if (response.body.kind !== 'single') {
-          throw new Error('Expected a single result');
-        }
-        const { data, errors } = response.body.singleResult;
-        return { data, errors } as Result;
-      };
-    },
-  },
+  ...(apolloServerModule
+    ? [
+        {
+          name: 'Apollo Server',
+          resolverErrorMessage: 'database password leaked',
+          create: (schema: GraphQLSchema) => {
+            const server = new apolloServerModule.ApolloServer<Context>({
+              schema,
+            });
+            return async (
+              query: string,
+              { as, variables }: ExecuteOptions = {},
+            ) => {
+              const response = await server.executeOperation(
+                { query, variables },
+                { contextValue: contextFromHeader(as ?? null) },
+              );
+              if (response.body.kind !== 'single') {
+                throw new Error('Expected a single result');
+              }
+              const { data, errors } = response.body.singleResult;
+              return { data, errors } as Result;
+            };
+          },
+        },
+      ]
+    : []),
 ];
 
 const messages = (result: Result) =>
