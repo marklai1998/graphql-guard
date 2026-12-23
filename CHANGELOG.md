@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/marklai1998/graphql-guard/compare/v2.0.0...v2.0.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* only run Apollo Server tests on GraphQL 17 ([1240089](https://github.com/marklai1998/graphql-guard/commit/1240089d9f5f6d8e9ec26037e1b6d407c77d2b3f))
+
 ## [2.0.0](https://github.com/marklai1998/graphql-guard/compare/v1.0.2...v2.0.0) (2026-12-01)
 
 
